@@ -52,9 +52,15 @@ export default function Contact() {
   const canSubmit = contactIsConfigured();
 
   /*
-   * English while the pre-rendered page hydrates, then the visitor's own
-   * language. The server snapshot is what hydration sees; React re-renders
-   * with the client one straight after.
+   * The country options are left out of the pre-rendered page and filled in
+   * once React has taken it over. Their names come from the runtime's own
+   * locale data, and Node's and the browser's disagree on some ("Türkiye",
+   * "Czechia", ...), so any list rendered at build time fails to hydrate,
+   * even pinned to one locale. Nothing is lost by waiting: the form
+   * cannot be sent without JavaScript anyway.
+   *
+   * The server snapshot (false) is what hydration sees; React re-renders
+   * with the client one (true) straight after.
    */
   const hydrated = useSyncExternalStore(
     noSubscription,
@@ -62,7 +68,7 @@ export default function Contact() {
     () => false,
   );
   // Memoised: 190 Intl.DisplayNames lookups per keystroke would be wasteful.
-  const countryList = useMemo(() => countries(hydrated ? undefined : 'en'), [hydrated]);
+  const countryList = useMemo(() => (hydrated ? countries() : []), [hydrated]);
 
   /*
    * The form is replaced by the confirmation on success, which would drop

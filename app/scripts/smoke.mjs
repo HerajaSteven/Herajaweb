@@ -68,7 +68,11 @@ for (const route of [...routes, '/this-page-does-not-exist']) {
 
   const expectedStatus = isMissing ? 404 : 200;
   if (response?.status() !== expectedStatus) fail(`${route}: HTTP ${response?.status()}, expected ${expectedStatus}`);
-  for (const error of errors) fail(`${route}: console error — ${error}`);
+  for (const error of errors) {
+    // The 404 page logs its own 404 status; that is the point of it.
+    if (isMissing && /status of 404/.test(error)) continue;
+    fail(`${route}: console error — ${error}`);
+  }
 
   const head = await headCounts(page);
   if (head.titles !== 1) fail(`${route}: ${head.titles} <title> elements after hydration`);

@@ -53,9 +53,9 @@ function displayName(code: string, locale?: string): string {
 
 /**
  * The full list, priority entries first, then alphabetical by display name in
- * the visitor's locale — or in `locale` when given. Pre-rendering passes 'en':
- * the build machine's language is nobody's, and the page has to hydrate
- * against exactly what it was built with before switching to the visitor's.
+ * the visitor's locale, or in `locale` when given. Browser-only in practice:
+ * Contact renders it after hydration, because names from the build machine's
+ * locale data would not match the browser's.
  */
 export function countries(locale?: string): Country[] {
   const named = CODES.map((code) => ({ code, name: displayName(code, locale) }));
