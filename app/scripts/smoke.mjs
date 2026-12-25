@@ -102,8 +102,10 @@ for (const route of [...routes, '/this-page-does-not-exist']) {
     await page.waitForTimeout(1500);
     const hidden = await page.evaluate(() =>
       [...document.querySelectorAll('#main-content *')]
-        // Text only: decorative icons sit at opacity 0 until hover on purpose.
+        // Text only, and not hover affordances: icons and "Explore"-style card
+        // labels sit at opacity 0 until hover or focus by design.
         .filter((el) => !el.closest('svg') && (el.textContent ?? '').trim() !== '')
+        .filter((el) => !/\bgroup-hover:opacity-100\b/.test(el.getAttribute('class') ?? ''))
         .filter((el) => getComputedStyle(el).opacity === '0')
         .map((el) => `<${el.tagName.toLowerCase()}> "${(el.textContent ?? '').trim().slice(0, 40)}"`),
     );

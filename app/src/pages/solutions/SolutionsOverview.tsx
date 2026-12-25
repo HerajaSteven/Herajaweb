@@ -76,7 +76,7 @@ export default function SolutionsOverview() {
                   </div>
                   <h3 className="text-h4 mb-2 group-hover:text-brand-accent transition-colors">{a.title}</h3>
                   <p className="text-body-small text-neutral-600 mb-3">{a.desc}</p>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                     Learn more <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </Link>
