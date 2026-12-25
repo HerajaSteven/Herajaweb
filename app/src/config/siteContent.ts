@@ -69,8 +69,30 @@ export interface SiteContent {
 
 const content = raw as SiteContent;
 
+/*
+ * Every link in this file comes from the HAOS admin. Only http(s) addresses
+ * are rendered: a "javascript:" or "data:" value would run in a visitor's
+ * browser when clicked, so a compromised admin account could not turn the
+ * corporate site against its readers. Anything else becomes '' and is not
+ * shown.
+ */
+function safeUrl(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? trimmed : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Named people, in admin order. Empty until someone is added in the admin. */
-export const leadership: Leader[] = content.leadership ?? [];
+export const leadership: Leader[] = (content.leadership ?? []).map((person) => ({
+  ...person,
+  photo_url: safeUrl(person.photo_url),
+  linkedin_url: safeUrl(person.linkedin_url),
+}));
 
 /**
  * Whether the leadership page may be published.
@@ -85,15 +107,16 @@ export const hasLeadership = leadership.length > 0;
  * Social profiles that actually exist. Only networks with a URL are present,
  * so a caller can render every entry without re-checking for blanks.
  */
-export const socialLinks = Object.entries(content.social ?? {}).filter(
-  ([, url]) => typeof url === 'string' && url.trim() !== '',
-) as [keyof SiteContent['social'], string][];
+export const socialLinks = Object.entries(content.social ?? {})
+  .map(([network, url]) => [network, safeUrl(url)])
+  .filter(([, url]) => url !== '') as [keyof SiteContent['social'], string][];
 
 /** The corporate brochure, or undefined when no file has been supplied. */
 export function brochureDownload(): { href: string; size?: string } | undefined {
   const b = content.brochure;
 
-  return b?.available && b.url ? { href: b.url, size: b.size_label || undefined } : undefined;
+  const href = safeUrl(b?.url);
+  return b?.available && href ? { href, size: b.size_label || undefined } : undefined;
 }
 
 /**
@@ -147,7 +170,10 @@ export const responseExpectation: string = content.contact?.response_expectation
 export const careerBenefits: string[] = content.careers?.benefits ?? [];
 
 /** Open roles. Empty means the page says nothing about vacancies either way. */
-export const vacancies: Vacancy[] = content.careers?.vacancies ?? [];
+export const vacancies: Vacancy[] = (content.careers?.vacancies ?? []).map((role) => ({
+  ...role,
+  url: safeUrl(role.url),
+}));
 
 /**
  * Whether the site may state where the company was founded.
