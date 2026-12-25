@@ -2,6 +2,7 @@ import Layout from '@/components/layout/Layout';
 import Seo from '@/components/Seo';
 import CTABlock from '@/components/sections/CTABlock';
 import { motion } from 'framer-motion';
+import { enter } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 
 /*
@@ -107,7 +108,7 @@ export default function PilotPrograms() {
           <div className="absolute -bottom-32 -left-16 w-64 h-64 rounded-full bg-brand-tertiary/10 blur-3xl" />
         </div>
         <div className="container-heraja w-full">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <motion.div {...enter()}>
             <p className="text-overline mb-4">Evidence / Pilot</p>
             <h1 className="text-display max-w-4xl mb-6 min-w-0">
               Starting narrow, on purpose

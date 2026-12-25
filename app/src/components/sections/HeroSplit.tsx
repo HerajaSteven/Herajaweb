@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { enter } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
@@ -38,34 +39,26 @@ export default function HeroSplit({
           <div className="pt-24 lg:pt-0">
             {overline && (
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
+                {...enter(0.1, 0.5)}
                 className="text-overline mb-4"
               >
                 {overline}
               </motion.p>
             )}
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              {...enter(0.2, 0.6)}
               className={`text-display mb-6 ${isDark ? 'text-white' : ''}`}
             >
               {headline}
             </motion.h1>
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+              {...enter(0.4, 0.5)}
               className={`text-body-large max-w-xl mb-8 ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}
             >
               {subheadline}
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
+              {...enter(0.6, 0.5)}
               className="flex flex-wrap gap-4"
             >
               {primaryCta && (
@@ -85,9 +78,7 @@ export default function HeroSplit({
           {/* Right Content */}
           {children && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.5 }}
+              {...enter(0.5, 0.7, 'scale')}
               className="hidden lg:block"
             >
               {children}

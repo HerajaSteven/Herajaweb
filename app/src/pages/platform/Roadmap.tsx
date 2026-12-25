@@ -2,6 +2,7 @@ import Layout from '@/components/layout/Layout';
 import CTABlock from '@/components/sections/CTABlock';
 import Seo from '@/components/Seo';
 import { motion } from 'framer-motion';
+import { enter } from '@/lib/motion';
 import { Check, Circle, Clock, MapPin } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
@@ -76,7 +77,7 @@ export default function Roadmap() {
           <div className="absolute -bottom-32 -left-16 w-64 h-64 rounded-full bg-brand-tertiary/10 blur-3xl" />
         </div>
         <div className="container-heraja w-full">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <motion.div {...enter()}>
             <div className="flex items-center gap-1.5 mb-4" aria-hidden="true">
               <span className="w-2 h-2 rounded-full bg-brand-tertiary" />
               <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />

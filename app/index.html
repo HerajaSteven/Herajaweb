@@ -44,6 +44,21 @@
     />
 
     <!--
+      Scroll reveals further down the page are pre-rendered at opacity 0 and
+      shown by JavaScript as they scroll into view. Without JavaScript nothing
+      would ever show them, so this does. (Page-entrance fades are CSS, see
+      [data-enter] in index.css, and need no help.)
+    -->
+    <noscript>
+      <style>
+        #root [style*='opacity:0'] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+
+    <!--
       No <title>, description, canonical or social tags here, on purpose.
       Every page's metadata comes from <Seo>, and scripts/prerender.mjs writes
       it into each built page's <head>. Tags here would be served on every
