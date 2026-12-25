@@ -100,7 +100,9 @@ export default function Leadership() {
                         '@type': 'Organization',
                         name: 'Heraja Agro Technologies Limited',
                       },
-                    }),
+                      /* "<" escaped so an admin-entered name containing
+                         "</script>" cannot close this element. */
+                    }).replace(/</g, '\\u003c'),
                   }}
                 />
               </li>
