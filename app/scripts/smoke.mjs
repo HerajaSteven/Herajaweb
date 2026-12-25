@@ -1,8 +1,8 @@
-import { createServer } from 'http';
-import { readFileSync, existsSync, statSync } from 'fs';
-import { join, normalize, extname, sep } from 'path';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
+import { startServer } from './serve-dist.mjs';
 
 /*
  * Loads the built site in a real browser. Run in CI after `npm run build`;
@@ -16,50 +16,11 @@ import { chromium } from 'playwright';
  *   · the navigation behaviour in Layout and Navigation (focus, scroll
  *     restoration, keyboard dropdowns)
  *
- * The server imitates Vercel as configured in vercel.json: clean URLs, no
- * trailing slash, and 404.html with a real 404 for anything else.
+ * Served by serve-dist.mjs, which imitates Vercel as vercel.json configures it.
  */
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.xml': 'application/xml',
-  '.txt': 'text/plain',
-  '.pdf': 'application/pdf',
-};
-
-function resolveFile(pathname) {
-  const clean = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, '');
-  const candidates = pathname === '/' ? ['index.html'] : [clean, `${clean}.html`];
-  for (const candidate of candidates) {
-    const file = join(DIST, candidate);
-    if (!file.startsWith(DIST + sep)) return null;
-    if (existsSync(file) && statSync(file).isFile()) return file;
-  }
-  return null;
-}
-
-const server = createServer((req, res) => {
-  const { pathname, search } = new URL(req.url, 'http://localhost');
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    res.writeHead(308, { Location: pathname.slice(0, -1) + search }).end();
-    return;
-  }
-  const file = resolveFile(pathname);
-  const status = file ? 200 : 404;
-  const body = readFileSync(file ?? join(DIST, '404.html'));
-  res.writeHead(status, { 'Content-Type': TYPES[extname(file ?? '.html')] ?? 'application/octet-stream' });
-  res.end(body);
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const server = await startServer(0);
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
 const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf-8');

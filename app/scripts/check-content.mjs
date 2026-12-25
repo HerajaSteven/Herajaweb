@@ -48,12 +48,12 @@ const BASE = (() => {
 
 /*
  * Playwright is not a dependency of this site — it would be 300MB in a repo
- * that ships a static bundle. It is borrowed from the sibling frontend repo,
- * and the path is overridable so this survives that repo moving.
+ * that ships a static bundle. CI installs it for the run (npm install
+ * --no-save playwright); locally, install it the same way, or point
+ * PLAYWRIGHT_MODULE at an existing copy. It used to default to a path on one
+ * developer's Windows machine, so it could run nowhere else.
  */
-const PLAYWRIGHT =
-  process.env.PLAYWRIGHT_MODULE ??
-  'file:///c:/Users/DELL/Desktop/HAOS/haos-frontend/node_modules/playwright-core/index.mjs';
+const PLAYWRIGHT = process.env.PLAYWRIGHT_MODULE ?? 'playwright';
 
 // ── Detectors ────────────────────────────────────────────────────────────
 //

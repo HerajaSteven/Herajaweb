@@ -41,11 +41,19 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Content and tone checks
-        run: npm run check:content && npm run check:tone
-
-      - name: Browser smoke test
+      - name: Install Playwright (this run only)
         run: |
           npm install --no-save --ignore-scripts playwright@1.49.1
           npx --no-install playwright install --with-deps chromium
-          node scripts/smoke.mjs
+
+      - name: Browser smoke test
+        run: node scripts/smoke.mjs
+
+      # The rendered-content audits read pages the way a visitor sees them,
+      # so they need the built site served.
+      - name: Content and tone checks
+        run: |
+          node scripts/serve-dist.mjs 4390 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:4390/ >/dev/null && break; sleep 0.5; done
+          node scripts/check-content.mjs --base http://127.0.0.1:4390
+          node scripts/check-tone.mjs

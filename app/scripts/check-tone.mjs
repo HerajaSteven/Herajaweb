@@ -6,14 +6,17 @@
  * purpose ("What this site does not evidence", "None are held"). Stating a
  * LIMIT is useful. Insisting on your own authenticity is what invites doubt.
  */
-const { chromium } = await import('file:///c:/Users/DELL/Desktop/HAOS/haos-frontend/node_modules/playwright-core/index.mjs');
-import { readFileSync } from 'node:fs';
+import { readRoutes } from './routes.mjs';
 
-const BASE = 'http://127.0.0.1:4390';
-const APP = 'c:/Users/DELL/Desktop/HAOS/Herajaweb/app/src/App.tsx';
-const routes = [...readFileSync(APP, 'utf-8')
-  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
-  .matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1]).filter((p) => p !== '*');
+/*
+ * Run against a served build: `node scripts/serve-dist.mjs 4390` in another
+ * shell, as CI does. Playwright is installed for the run, not kept in
+ * package.json — see check-content.mjs.
+ */
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4390';
+const routes = readRoutes(new URL('../src/App.tsx', import.meta.url));
 
 const PATTERNS = [
   ['authenticity-denial', /\bnot\s+(?:a\s+)?(?:mock-?ups?|mockups?|prototypes?|renders?|demos?|fakes?|staged|simulated|concepts?)\b/gi],
