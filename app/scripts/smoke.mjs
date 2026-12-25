@@ -88,6 +88,38 @@ for (const route of [...routes, '/this-page-does-not-exist']) {
   await page.close();
 }
 
+// ── Without JavaScript, nothing in the content stays invisible ─────────────
+//
+// Pre-rendered pages are readable before and without JavaScript only if
+// nothing is left at opacity 0 waiting for it. The page-entrance fades are
+// CSS (data-enter); scroll reveals are uncovered by the <noscript> style in
+// index.html. Checked after the longest entrance has finished.
+{
+  const noJs = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+  for (const route of routes) {
+    const page = await noJs.newPage();
+    await page.goto(BASE + route);
+    await page.waitForTimeout(1500);
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('#main-content *')]
+        // Text only, and not hover affordances: icons and "Explore"-style card
+        // labels sit at opacity 0 until hover or focus by design.
+        .filter((el) => !el.closest('svg') && (el.textContent ?? '').trim() !== '')
+        .filter((el) => !/\bgroup-hover:opacity-100\b/.test(el.getAttribute('class') ?? ''))
+        .filter((el) => getComputedStyle(el).opacity === '0')
+        .map((el) => `<${el.tagName.toLowerCase()}> "${(el.textContent ?? '').trim().slice(0, 40)}"`),
+    );
+    if (hidden.length) fail(`${route} without JavaScript: ${hidden.length} invisible element(s), e.g. ${hidden.slice(0, 3).join(', ')}`);
+    const h1 = await page.evaluate(() => {
+      const el = document.querySelector('#main-content h1');
+      return el ? getComputedStyle(el).opacity : null;
+    });
+    if (h1 !== '1') fail(`${route} without JavaScript: the h1 is at opacity ${h1}`);
+    await page.close();
+  }
+  await noJs.close();
+}
+
 // ── Trailing slash redirects to the canonical form ─────────────────────────
 {
   const { page } = await openPage();

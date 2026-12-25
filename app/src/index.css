@@ -252,6 +252,36 @@
     top: 0;
   }
 
+  /*
+   * Page-entrance fade (see enter() in src/lib/motion.ts). A CSS animation so
+   * it starts at first paint, before and without JavaScript. Duration and
+   * delay are set per element by enter(); `both` holds the first frame
+   * through the delay, so staggered lines do not flash in early.
+   */
+  @keyframes enter-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+
+  @keyframes enter-scale {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+
+  [data-enter] {
+    animation-name: enter-up;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-fill-mode: both;
+  }
+
+  [data-enter='scale'] {
+    animation-name: enter-scale;
+  }
+
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -261,6 +291,15 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /*
+     * Off entirely, not just shortened: the rule above leaves each element's
+     * animation-delay in place, and with fill-mode both that would hold the
+     * hero invisible for up to 0.6s before it snapped in.
+     */
+    [data-enter] {
+      animation: none !important;
     }
   }
 }

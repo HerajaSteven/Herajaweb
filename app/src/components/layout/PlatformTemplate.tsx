@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { enter } from '@/lib/motion';
 import { ArrowRight } from 'lucide-react';
 import Layout from './Layout';
 import CTABlock from '@/components/sections/CTABlock';
@@ -135,9 +136,7 @@ export default function PlatformTemplate({
         </div>
         <div className="container-heraja w-full">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            {...enter()}
           >
             <div className="flex items-center gap-1.5 mb-4" aria-hidden="true">
               <span className="w-2 h-2 rounded-full bg-brand-tertiary" />

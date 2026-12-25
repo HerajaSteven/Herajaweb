@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { enter } from '@/lib/motion';
 import ProductScreenshot from '@/components/evidence/ProductScreenshot';
 import ProductEvidenceGallery from '@/components/evidence/ProductEvidenceGallery';
 import { FARM_INTELLIGENCE_EVIDENCE } from '@/config/productEvidence';
@@ -27,7 +28,7 @@ function CapabilityCard({ icon: Icon, title, description, href, color }: {
       </div>
       <h3 className="text-h4 mb-2 group-hover:text-brand-accent transition-colors">{title}</h3>
       <p className="text-body-small text-neutral-600 mb-3">{description}</p>
-      <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent opacity-0 group-hover:opacity-100 transition-opacity">
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
         Explore <ArrowRight className="w-3.5 h-3.5" />
       </span>
     </Link>
@@ -107,33 +108,25 @@ export default function Home() {
             */}
             <div className="min-w-0 2xl:col-start-2 2xl:col-span-6">
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
+                {...enter(0.1, 0.5)}
                 className="text-overline mb-4"
               >
                 Heraja Agro Technologies
               </motion.p>
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                {...enter(0.2, 0.6)}
                 className="text-display mb-6"
               >
                 The Operating Infrastructure for Modern Agriculture
               </motion.h1>
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
+                {...enter(0.4, 0.5)}
                 className="text-body-large text-neutral-700 max-w-xl mb-8"
               >
                 Heraja builds the digital backbone that connects production, coordination, and market access — enabling agricultural organizations to operate with transparency, efficiency, and scale.
               </motion.p>
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+                {...enter(0.6, 0.5)}
                 className="flex flex-wrap gap-4"
               >
                 {/*
@@ -167,9 +160,7 @@ export default function Home() {
               weigh-ins, feed conversion computed from what was actually served.
             */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
+              {...enter(0.35, 0.6)}
               className="hidden lg:block min-w-0 2xl:col-start-8 2xl:col-span-5"
             >
               <ProductScreenshot
