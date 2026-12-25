@@ -224,6 +224,16 @@
     outline-color: var(--color-focus-ring-on-dark);
   }
 
+  /*
+   * Layout moves focus to a page's heading after navigation so a screen
+   * reader announces it. That is not a control, so it gets no ring — a
+   * green box around the page title after every click reads as a bug.
+   */
+  h1[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   /* Skip link */
   .skip-link {
     position: absolute;

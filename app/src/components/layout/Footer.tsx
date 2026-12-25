@@ -115,7 +115,8 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-body-small text-neutral-300">
-            &copy; {new Date().getFullYear()} Heraja Agro Technologies. All rights reserved.
+            {/* The build's year until the browser renders its own, which differs only over New Year. */}
+            <span suppressHydrationWarning>&copy; {new Date().getFullYear()}</span> Heraja Agro Technologies. All rights reserved.
           </p>
           <div className="flex gap-6">
             {footerLegal.map((link) => (

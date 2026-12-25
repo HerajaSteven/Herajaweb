@@ -11,6 +11,12 @@ interface SeoProps {
   description: string;
   /** Override the canonical/og:url path if it differs from the current route (rare). */
   path?: string;
+  /**
+   * For pages that must not be indexed — the 404. Emits robots noindex and
+   * drops the canonical and og:url, since a page that does not exist has no
+   * canonical address.
+   */
+  noindex?: boolean;
 }
 
 /**
@@ -20,8 +26,12 @@ interface SeoProps {
  * page inside PlatformTemplate/SolutionTemplate (covers ~22 routes) or
  * directly in each standalone page (Home, Ecosystem, Innovation, Resources,
  * Company, NotFound).
+ *
+ * These tags are also what scripts/prerender.mjs lifts into each built page's
+ * <head>, so this component is the only source of a page's metadata. Do not
+ * add SEO tags to index.html: they would duplicate these on every page.
  */
-export default function Seo({ title, description, path }: SeoProps) {
+export default function Seo({ title, description, path, noindex = false }: SeoProps) {
   const location = useLocation();
   const url = `${SITE_URL}${path ?? location.pathname}`;
   const fullTitle = `${title} | ${SITE_NAME}`;
@@ -30,14 +40,16 @@ export default function Seo({ title, description, path }: SeoProps) {
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
+      {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
+      {!noindex && <meta property="og:url" content={url} />}
       <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />

@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Written by scripts/optimize-images.mjs before every dev and build run
+public/assets/product/*.webp
 *.local
 
 # Editor directories and files

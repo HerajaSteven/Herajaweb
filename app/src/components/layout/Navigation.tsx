@@ -10,6 +10,9 @@ import {
 import { primaryNav } from '@/config/navigation';
 import { track } from '@/lib/analytics';
 
+const menuTriggerId = (label: string) => `nav-trigger-${label.toLowerCase().replace(/\W+/g, '-')}`;
+const menuPanelId = (label: string) => `nav-menu-${label.toLowerCase().replace(/\W+/g, '-')}`;
+
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -23,8 +26,15 @@ export default function Navigation() {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
+    // A reload part-way down the page starts scrolled; read it on the first
+    // frame rather than showing a transparent bar over content until the
+    // visitor happens to scroll.
+    const frame = requestAnimationFrame(handleScroll);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -57,6 +67,7 @@ export default function Navigation() {
         mobileTriggerRef.current?.focus();
       } else if (activeMegaMenu) {
         setActiveMegaMenu(null);
+        document.getElementById(menuTriggerId(activeMegaMenu))?.focus();
       }
     };
 
@@ -147,29 +158,62 @@ export default function Navigation() {
             {primaryNav.map((item) => (
               <div
                 key={item.label}
-                className="relative"
+                className="relative flex items-center rounded-md hover:bg-surface-elevated"
                 onMouseEnter={() => item.children && handleMouseEnter(item.label)}
                 onMouseLeave={handleMouseLeave}
+                /*
+                 * Tabbing out of the item and its open panel closes it. The
+                 * panel is rendered inside this element, so moving into it
+                 * does not count as leaving.
+                 */
+                onBlur={(e) => {
+                  if (activeMegaMenu === item.label && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setActiveMegaMenu(null);
+                  }
+                }}
               >
                 <Link
                   to={item.href}
-                  className={`flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                    isActive(item.href)
-                      ? 'text-brand-primary'
-                      : 'text-neutral-700 hover:text-brand-primary hover:bg-surface-elevated'
-                  }`}
-                  aria-expanded={item.children ? activeMegaMenu === item.label : undefined}
-                  aria-haspopup={item.children ? 'true' : undefined}
+                  className={`flex items-center py-2 text-sm font-medium rounded-md transition-colors ${
+                    item.children ? 'pl-3 pr-1' : 'px-3'
+                  } ${isActive(item.href) ? 'text-brand-primary' : 'text-neutral-700 hover:text-brand-primary'}`}
+                  aria-current={location.pathname === item.href ? 'page' : undefined}
                 >
                   {item.label}
-                  {item.children && (
+                </Link>
+                {/*
+                  The section link and the dropdown are separate controls. It
+                  used to be one link that opened on hover, which a keyboard
+                  could follow but never open: everything in the panel was out
+                  of reach without a mouse. The chevron is now a button that
+                  toggles it, and says so to a screen reader.
+                */}
+                {item.children && (
+                  <button
+                    type="button"
+                    id={menuTriggerId(item.label)}
+                    className="flex items-center self-stretch pl-0.5 pr-2 rounded-md text-neutral-700 hover:text-brand-primary"
+                    aria-expanded={activeMegaMenu === item.label}
+                    aria-controls={menuPanelId(item.label)}
+                    aria-label={`${item.label} menu`}
+                    /*
+                     * Keyboard activation (detail 0) toggles. A pointer click
+                     * only opens: hovering has usually opened the panel
+                     * already, and a click that then closed it would feel
+                     * like the menu refusing to stay put.
+                     */
+                    onClick={(e) =>
+                      setActiveMegaMenu(e.detail === 0 && activeMegaMenu === item.label ? null : item.label)
+                    }
+                  >
                     <ChevronDown
+                      aria-hidden="true"
                       className={`w-4 h-4 transition-transform duration-instant ${
                         activeMegaMenu === item.label ? 'rotate-180' : ''
                       }`}
                     />
-                  )}
-                </Link>
+                  </button>
+                )}
 
                 {/* Mega Menu */}
                 <AnimatePresence>
@@ -179,6 +223,7 @@ export default function Navigation() {
                       animate={{ opacity: 1, y: 0, scaleY: 1 }}
                       exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
                       transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                      id={menuPanelId(item.label)}
                       className="absolute top-full left-1/2 -translate-x-1/2 pt-2"
                       style={{ transformOrigin: 'top' }}
                     >

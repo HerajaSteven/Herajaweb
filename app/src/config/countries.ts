@@ -40,9 +40,9 @@ export interface Country {
   name: string;
 }
 
-function displayName(code: string): string {
+function displayName(code: string, locale?: string): string {
   try {
-    const names = new Intl.DisplayNames(undefined, { type: 'region' });
+    const names = new Intl.DisplayNames(locale ? [locale] : undefined, { type: 'region' });
     return names.of(code) ?? code;
   } catch {
     // Very old browsers: the code is a worse label but still a usable one,
@@ -53,16 +53,18 @@ function displayName(code: string): string {
 
 /**
  * The full list, priority entries first, then alphabetical by display name in
- * the visitor's locale.
+ * the visitor's locale — or in `locale` when given. Pre-rendering passes 'en':
+ * the build machine's language is nobody's, and the page has to hydrate
+ * against exactly what it was built with before switching to the visitor's.
  */
-export function countries(): Country[] {
-  const named = CODES.map((code) => ({ code, name: displayName(code) }));
+export function countries(locale?: string): Country[] {
+  const named = CODES.map((code) => ({ code, name: displayName(code, locale) }));
   const priority = PRIORITY.map((code) => named.find((c) => c.code === code)).filter(
     (c): c is Country => Boolean(c),
   );
   const rest = named
     .filter((c) => !PRIORITY.includes(c.code))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
 
   return [...priority, ...rest];
 }

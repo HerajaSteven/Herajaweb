@@ -30,6 +30,15 @@ const previewAllowedHosts =
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
+  build: {
+    /*
+     * Vite's hashed bundles go in /static, apart from public/assets (logo,
+     * fonts, screenshots), whose names never change. Every file under /static
+     * has a content hash in its name, which is what lets vercel.json cache it
+     * for a year without ever serving a stale copy.
+     */
+    assetsDir: 'static',
+  },
   plugins: [react()],
   server: {
     port: 3000,
