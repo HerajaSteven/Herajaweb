@@ -37,10 +37,17 @@ export default function Navigation() {
     };
   }, []);
 
-  useEffect(() => {
+  /*
+   * Close any open menu when the page changes. Done during render, React's
+   * pattern for state that follows a prop, rather than in an effect, which
+   * would paint the open menu over the new page for one frame first.
+   */
+  const [menuPath, setMenuPath] = useState(location.pathname);
+  if (menuPath !== location.pathname) {
+    setMenuPath(location.pathname);
     setMobileOpen(false);
     setActiveMegaMenu(null);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     if (mobileOpen) {
