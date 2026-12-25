@@ -42,7 +42,8 @@ if (!template.includes(ROOT_DIV)) {
   console.error(`prerender: dist/index.html has no empty ${ROOT_DIV} — run vite build first.`);
   process.exit(1);
 }
-if (/<title>|rel="canonical"|property="og:/.test(template)) {
+// Comments stripped first: index.html explains, in a comment, why it has none.
+if (/<title>|rel="canonical"|property="og:/.test(template.replace(/<!--[\s\S]*?-->/g, ''))) {
   console.error('prerender: index.html carries its own SEO tags. Remove them; <Seo> is the only source.');
   process.exit(1);
 }
