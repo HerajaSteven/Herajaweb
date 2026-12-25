@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import Seo from '@/components/Seo';
@@ -18,6 +18,8 @@ import {
 } from '@/lib/contact';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error' | 'not-configured';
+
+const noSubscription = () => () => {};
 
 export default function Contact() {
   const [searchParams] = useSearchParams();
@@ -49,8 +51,34 @@ export default function Contact() {
    */
   const canSubmit = contactIsConfigured();
 
-  // Built once: 190 Intl.DisplayNames lookups per keystroke would be wasteful.
-  const countryList = useMemo(() => countries(), []);
+  /*
+   * The country options are left out of the pre-rendered page and filled in
+   * once React has taken it over. Their names come from the runtime's own
+   * locale data, and Node's and the browser's disagree on some ("Türkiye",
+   * "Czechia", ...), so any list rendered at build time fails to hydrate,
+   * even pinned to one locale. Nothing is lost by waiting: the form
+   * cannot be sent without JavaScript anyway.
+   *
+   * The server snapshot (false) is what hydration sees; React re-renders
+   * with the client one (true) straight after.
+   */
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  // Memoised: 190 Intl.DisplayNames lookups per keystroke would be wasteful.
+  const countryList = useMemo(() => (hydrated ? countries() : []), [hydrated]);
+
+  /*
+   * The form is replaced by the confirmation on success, which would drop
+   * keyboard focus to the top of the document. It lands on the confirmation
+   * instead, so the next Tab continues from there.
+   */
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus();
+  }, [status]);
 
   /*
    * Only the details that have been entered in the admin. tel: strips spaces
@@ -184,7 +212,12 @@ export default function Contact() {
                  * without it, a keyboard user submits and hears nothing at
                  * all, because the form they were in has been replaced.
                  */
-                <div className="flex flex-col items-center text-center py-8" role="status">
+                <div
+                  ref={successRef}
+                  tabIndex={-1}
+                  className="flex flex-col items-center text-center py-8 focus:outline-none"
+                  role="status"
+                >
                   <CheckCircle2 className="w-10 h-10 text-brand-accent mb-4" />
                   <p className="font-medium text-brand-primary mb-1">Message sent</p>
                   <p className="text-body-small text-neutral-600">
@@ -267,16 +300,16 @@ export default function Contact() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="firstName" className="block text-label text-neutral-500 mb-1.5">First Name</label>
-                      <input id="firstName" type="text" required value={formData.firstName} onChange={handleChange('firstName')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
+                      <input id="firstName" type="text" required autoComplete="given-name" value={formData.firstName} onChange={handleChange('firstName')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
                     </div>
                     <div>
                       <label htmlFor="lastName" className="block text-label text-neutral-500 mb-1.5">Last Name</label>
-                      <input id="lastName" type="text" required value={formData.lastName} onChange={handleChange('lastName')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
+                      <input id="lastName" type="text" required autoComplete="family-name" value={formData.lastName} onChange={handleChange('lastName')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
                     </div>
                   </div>
                   <div>
                     <label htmlFor="email" className="block text-label text-neutral-500 mb-1.5">Email</label>
-                    <input id="email" type="email" required value={formData.email} onChange={handleChange('email')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
+                    <input id="email" type="email" required autoComplete="email" spellCheck={false} value={formData.email} onChange={handleChange('email')} className="w-full h-11 px-4 border border-neutral-300 rounded-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/10" />
                   </div>
                   <div>
                     <label htmlFor="organization" className="block text-label text-neutral-500 mb-1.5">Organization</label>

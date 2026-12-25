@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# heraja.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Heraja Agro Technologies corporate site: React 19, Vite, Tailwind, deployed on Vercel as static files.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local server on port 3000 (client-rendered, no pre-render) |
+| `npm run build` | The production build Vercel runs (below) |
+| `npm run lint` | ESLint |
+| `npm run check:content` / `check:tone` | Copy checks |
 
-## React Compiler
+## How a build works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **prebuild**
+   - `fetch-site-content` pulls admin-managed content from HAOS into `src/content/site-content.json`. If `SITE_CONTENT_URL` is unset or HAOS is down, it keeps the committed copy.
+   - `optimize-images` writes WebP copies of the product screenshots. These are generated, not committed.
+   - It then generates the sitemap and checks links and redirects.
+2. `tsc -b`, then `vite build`: the browser bundle goes into `dist/`.
+3. `vite build --ssr src/entry-server.tsx`: the renderer goes into `dist-ssr/`.
+4. **`scripts/prerender.mjs`**
+   - Renders every route in `src/App.tsx` to `dist/<route>.html`, with that page's own title, description, canonical and social tags in `<head>`.
+   - Writes `dist/404.html`, which Vercel serves with a real 404.
+   - The build fails if a page has missing or duplicated tags, or shows the loading placeholder.
 
-## Expanding the ESLint configuration
+The browser then hydrates the pre-rendered HTML. `src/main.tsx` and `src/entry-server.tsx` must render the same tree.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Rules worth knowing
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Page metadata comes only from `<Seo>`. Don't add SEO tags to `index.html`; the build rejects them.
+- Routes are listed once, in `src/App.tsx`. The sitemap, link checks and pre-render all read that list.
+- `/company/leadership` is published only once leadership is entered in the HAOS admin. Until then it is a real 404.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## CI
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+`.github/workflows/ci.yml` runs on every pull request:
+- lint
+- the full build
+- the copy checks
+- a headless-browser smoke test (`scripts/smoke.mjs`) that loads every page and fails on any console or hydration error
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The smoke test also checks focus after navigation, scroll restoration on Back, and the keyboard dropdowns.

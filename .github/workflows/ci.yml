@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      # Actions pinned to commit SHAs, not tags: a tag can be moved to other code.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # The same command Vercel runs: content fetch, image copies, sitemap,
+      # link and redirect checks, type-check, both bundles, pre-render.
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright (this run only)
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.49.1
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Browser smoke test
+        run: node scripts/smoke.mjs
+
+      # The rendered-content audits read pages the way a visitor sees them,
+      # so they need the built site served.
+      - name: Content and tone checks
+        run: |
+          node scripts/serve-dist.mjs 4390 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:4390/ >/dev/null && break; sleep 0.5; done
+          node scripts/check-content.mjs --base http://127.0.0.1:4390
+          node scripts/check-tone.mjs

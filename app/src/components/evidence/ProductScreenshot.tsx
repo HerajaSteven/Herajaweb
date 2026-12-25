@@ -54,6 +54,19 @@ const CROP_STYLES: Record<ScreenshotCrop, { aspect: string; position: string }> 
   band: { aspect: '4 / 3', position: 'center 58%' },
 };
 
+/*
+ * WebP copies written at build time by scripts/optimize-images.mjs — keep the
+ * two lists in step. `sizes` follows ProductEvidenceGallery: three columns
+ * from lg, two from md, and a scroller of most-of-the-screen cards below.
+ */
+const SCREENSHOT_WIDTHS = [480, 960] as const;
+const SCREENSHOT_SIZES = '(min-width: 1024px) 360px, (min-width: 768px) 45vw, 80vw';
+
+function webpSrcSet(src: string): string | undefined {
+  if (!src.endsWith('.png')) return undefined;
+  return SCREENSHOT_WIDTHS.map((w) => `${src.replace(/\.png$/, `-${w}.webp`)} ${w}w`).join(', ');
+}
+
 export default function ProductScreenshot({
   src,
   application,
@@ -65,6 +78,7 @@ export default function ProductScreenshot({
   priority = false,
 }: ProductScreenshotProps) {
   const { aspect, position } = CROP_STYLES[crop];
+  const webp = webpSrcSet(src);
 
   return (
     <figure className="flex flex-col">
@@ -74,22 +88,30 @@ export default function ProductScreenshot({
         detail about a device rather than about the product being shown.
       */}
       <div className="rounded-[20px] border-[6px] border-brand-primary bg-brand-primary overflow-hidden shadow-lg-token">
-        <img
-          src={src}
-          alt={alt}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          /*
-           * Intrinsic size of the captures (iPhone-class viewport at 3x DPR).
-           * Declared so the browser reserves the right space before the image
-           * arrives — ten unsized images would otherwise be the largest source
-           * of layout shift on the site.
-           */
-          width={1170}
-          height={2532}
-          className="w-full h-full object-cover block rounded-[14px]"
-          style={{ aspectRatio: aspect, objectPosition: position }}
-        />
+        {/*
+          <picture> so browsers fetch a WebP at the width they will show it,
+          and anything without WebP support still gets the original PNG.
+        */}
+        <picture>
+          {webp && <source type="image/webp" srcSet={webp} sizes={SCREENSHOT_SIZES} />}
+          <img
+            src={src}
+            alt={alt}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            decoding="async"
+            /*
+             * Intrinsic size of the captures (iPhone-class viewport at 3x DPR).
+             * Declared so the browser reserves the right space before the image
+             * arrives — ten unsized images would otherwise be the largest source
+             * of layout shift on the site.
+             */
+            width={1170}
+            height={2532}
+            className="w-full h-full object-cover block rounded-[14px]"
+            style={{ aspectRatio: aspect, objectPosition: position }}
+          />
+        </picture>
       </div>
 
       <figcaption className="mt-4">

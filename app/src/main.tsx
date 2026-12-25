@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
@@ -13,12 +13,27 @@ import './index.css'
  */
 initAnalytics()
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!
+
+const app = (
   <StrictMode>
     <HelmetProvider>
       <BrowserRouter>
         <App />
       </BrowserRouter>
     </HelmetProvider>
-  </StrictMode>,
+  </StrictMode>
 )
+
+/*
+ * Built pages arrive pre-rendered (scripts/prerender.mjs), so React adopts the
+ * HTML already on screen rather than replacing it. `vite dev` serves the bare
+ * template, which has nothing to adopt.
+ *
+ * The tree above must stay identical to src/entry-server.tsx, router aside.
+ */
+if (container.firstElementChild) {
+  hydrateRoot(container, app)
+} else {
+  createRoot(container).render(app)
+}
