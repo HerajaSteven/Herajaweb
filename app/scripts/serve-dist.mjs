@@ -46,10 +46,10 @@ const handler = (req, res) => {
     res.writeHead(308, { Location: pathname.slice(0, -1) + search }).end();
     return;
   }
-  const file = resolveFile(pathname);
-  const status = file ? 200 : 404;
-  const body = readFileSync(file ?? join(DIST, '404.html'));
-  res.writeHead(status, { 'Content-Type': TYPES[extname(file ?? '.html')] ?? 'application/octet-stream' });
+  const found = resolveFile(pathname);
+  const file = found ?? join(DIST, '404.html');
+  res.writeHead(found ? 200 : 404, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  const body = readFileSync(file);
   res.end(body);
 };
 
